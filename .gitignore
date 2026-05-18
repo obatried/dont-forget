@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+.DS_Store
+dist/
+build/
+*.egg-info/
+
+# Local user state
+client_secret*.json
+token.json
+*.token

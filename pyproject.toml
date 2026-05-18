@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dont-forget"
+version = "0.1.0"
+description = "Calendar-driven iMessage + macOS notification reminders. You set a regex; it pings you on days that match."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Obafemi Ajayi" }]
+requires-python = ">=3.10"
+dependencies = [
+  "google-api-python-client>=2.0",
+  "google-auth>=2.0",
+  "google-auth-oauthlib>=1.0",
+  "tomli>=2.0; python_version < '3.11'",
+]
+
+[project.scripts]
+dontforget = "dontforget.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/obatried/dont-forget"
+
+[tool.setuptools.packages.find]
+include = ["dontforget*"]

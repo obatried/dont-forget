@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.user.dont-forget</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <!-- Replace with the absolute path to the dontforget entrypoint in your venv. -->
+    <!-- Example: /Users/you/.venvs/dont-forget/bin/dontforget -->
+    <string>REPLACE_WITH_PATH_TO_dontforget</string>
+    <string>fire</string>
+  </array>
+
+  <!-- Fires every hour. dontforget itself checks whether the current hour
+       is in any reminder's slots list; if not, it no-ops. -->
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Minute</key><integer>0</integer></dict>
+  </array>
+
+  <key>RunAtLoad</key>
+  <false/>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/dont-forget.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/dont-forget.err.log</string>
+</dict>
+</plist>
