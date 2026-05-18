@@ -23,9 +23,12 @@
   <key>RunAtLoad</key>
   <false/>
 
+  <!-- Logs land in your user state dir, not /tmp, because they include
+       subjects/recipients of pending emails. Adjust the path if you prefer
+       elsewhere — but don't pick a world-readable location. -->
   <key>StandardOutPath</key>
-  <string>/tmp/dont-forget.out.log</string>
+  <string>/Users/YOUR_USER/.local/state/dont-forget/dont-forget.log</string>
   <key>StandardErrorPath</key>
-  <string>/tmp/dont-forget.err.log</string>
+  <string>/Users/YOUR_USER/.local/state/dont-forget/dont-forget.log</string>
 </dict>
 </plist>

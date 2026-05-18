@@ -11,7 +11,23 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 
 
-SCOPES = ["https://www.googleapis.com/auth/calendar.readonly"]
+CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.readonly"
+GMAIL_READ_SCOPE = "https://www.googleapis.com/auth/gmail.readonly"
+GMAIL_SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send"
+GMAIL_COMPOSE_SCOPE = "https://www.googleapis.com/auth/gmail.compose"
+
+SCOPES = [CALENDAR_SCOPE]
+
+
+def required_scopes(*, gmail_read: bool = False, gmail_send: bool = False, gmail_compose: bool = False) -> list[str]:
+    scopes = [CALENDAR_SCOPE]
+    if gmail_read:
+        scopes.append(GMAIL_READ_SCOPE)
+    if gmail_send:
+        scopes.append(GMAIL_SEND_SCOPE)
+    if gmail_compose:
+        scopes.append(GMAIL_COMPOSE_SCOPE)
+    return scopes
 
 
 def _persist(creds: Credentials, token_path: Path) -> None:
@@ -29,13 +45,13 @@ def _persist(creds: Credentials, token_path: Path) -> None:
     token_path.chmod(0o600)
 
 
-def bootstrap(client_secret_path: Path, token_path: Path) -> None:
+def bootstrap(client_secret_path: Path, token_path: Path, scopes: list[str] | None = None) -> None:
     if not client_secret_path.exists():
         raise FileNotFoundError(
             f"OAuth client secret not found at {client_secret_path}. "
             "Download an OAuth 2.0 Desktop client JSON from Google Cloud Console and save it there."
         )
-    flow = InstalledAppFlow.from_client_secrets_file(str(client_secret_path), SCOPES)
+    flow = InstalledAppFlow.from_client_secrets_file(str(client_secret_path), scopes or SCOPES)
     creds = flow.run_local_server(port=0)
     _persist(creds, token_path)
     print(f"Saved token to {token_path}")

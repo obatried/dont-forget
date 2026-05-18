@@ -1,51 +1,136 @@
 # dont-forget — example config
 #
-# Copy to ~/.config/dont-forget/config.toml and edit. Then run `dontforget auth`
-# once to grant calendar access, install the launchd plist from launchd/, and
-# you're done.
+# Calendar reminders + email follow-up nag + optional LLM-drafted replies.
+# Multi-channel notifications. macOS-native iMessage + Notification Center,
+# plus Telegram, Pushover, and generic webhooks for non-Mac users.
+#
+# Copy this to ~/.config/dont-forget/config.toml and edit. Then run
+# `dontforget auth` once, install the launchd plist (macOS) or a cron entry
+# (Linux), and you're done.
 
 [calendar]
 # Google Calendar ID to query. "primary" = your main calendar.
 id = "primary"
 
 [notify]
-# Phone number iMessage sends to. Use the same format that opens a working
-# Messages conversation when you tap your own contact card.
+# macOS notification sound — used by the macos channel only.
+sound = "Glass"
+# Re-send each iMessage 30 seconds later. Doesn't apply to other channels.
+repeat = false
+
+# Notification channels. Configure as many as you like. Every channel you
+# configure will fire on every reminder. Comment out the ones you don't want.
+
+[notify.macos]
+# macOS Notification Center banner. Enabled by default on macOS; harmless to
+# leave on elsewhere (it'll just fail and the other channels still fire).
+
+[notify.imessage]
+# Requires iMessage signed in on this Mac. Grant Automation -> Messages on
+# first run when macOS prompts.
 phone = "+15555555555"
 
-# macOS notification sound. Any name from System Settings > Sound > Sound Effects.
-sound = "Glass"
+# [notify.telegram]
+# # Cross-platform. Create a bot with @BotFather, then DM the bot once so it
+# # can message you, and look up your chat_id (search "telegram getUpdates").
+# bot_token = "1234567890:AAA..."
+# chat_id = "987654321"
 
-# Send each fire twice, 30 seconds apart. Set to false for a single ping.
-repeat = true
+# [notify.pushover]
+# # iPhone + Android. https://pushover.net — $5 one-time per platform.
+# user_key = "your-user-key"
+# app_token = "your-app-token"
+
+# [notify.webhook]
+# # POST {"title": "...", "body": "..."} to your own URL. Easy way to wire into
+# # Slack, Discord, ntfy, Home Assistant, etc.
+# url = "https://hooks.slack.com/services/..."
 
 [paths]
-# Where OAuth token is cached after `dontforget auth`.
 token = "~/.config/dont-forget/token.json"
-
-# Where you saved the Google Cloud Console OAuth Desktop client JSON.
 client_secret = "~/.config/dont-forget/client_secret.json"
-
-# Where dedup markers live (one file per fired slot per day).
 state = "~/.local/state/dont-forget"
 
-# Each [[reminder]] block defines one event-title pattern + the times to ping.
+# --------------------------------------------------------------------------- #
+# Calendar reminders                                                          #
+# --------------------------------------------------------------------------- #
+#
+# Each [[reminder]] block defines one event-title regex + the times to ping.
 # You can have as many as you want.
 
 [[reminder]]
 name = "leland-ig"
-# Regex matched against event title, case-insensitive.
 match = '^leland\s+ig\b'
-# Message body. {brand} = title minus last word, {channel} = last word, {title} = full title.
-# For "leland ig", brand="leland" and channel="ig" → "post leland on ig".
 message = "post {brand} on {channel}"
-# Local-time hours to fire on matching days. 24h, no minutes.
 slots = [8, 12, 16]
 
-# Add more reminders as you like:
-#
 # [[reminder]]
 # name = "newsletter"
 # match = '^newsletter\b'
-# message = "send the newsletter today"
+# message = "write the newsletter today"
 # slots = [9, 14]
+
+# --------------------------------------------------------------------------- #
+# Gmail layer (optional)                                                      #
+# --------------------------------------------------------------------------- #
+
+[gmail]
+# Master switch for the email layer. When true, `dontforget auth` will also
+# request gmail.readonly.
+enabled = false
+
+# Drafts older than this many hours show up in your stale-drafts list.
+stale_draft_hours = 24
+
+# Hours of day (local) when dont-forget pings you about stale drafts.
+nag_slots = [9, 14]
+
+# Window for unreplied-sent detection: a message you sent between min and max
+# days ago that nobody has replied to. Set min=2, max=14 for "the last two
+# weeks of unanswered sends."
+unreplied_days_min = 5
+unreplied_days_max = 14
+
+# Skip threads where the "to" address contains any of these substrings.
+# Useful for excluding automated systems and mailing lists.
+exclude_substrings = ["noreply", "notifications@", "support@", "billing@"]
+
+# --------------------------------------------------------------------------- #
+# Daily HTML digest (optional)                                                #
+# --------------------------------------------------------------------------- #
+
+[digest]
+# Sends an HTML email summary of everything you owe today to yourself.
+enabled = false
+# Local hour to send the digest.
+hour = 8
+# Where to send it. Leave empty to autodetect from the authenticated profile.
+to = ""
+
+# --------------------------------------------------------------------------- #
+# LLM-drafted replies (optional)                                              #
+# --------------------------------------------------------------------------- #
+#
+# For each unreplied-sent thread, ask an LLM to draft a follow-up reply and
+# save it as a Gmail draft. Off by default because it sends thread content to
+# a third-party LLM provider.
+
+[synthesize]
+enabled = false
+
+# Backend: "openai" or "anthropic"
+backend = "openai"
+
+# Default models. Pick smaller for cheaper, bigger for better drafts.
+model = "gpt-4o-mini"
+# model = "claude-haiku-4-5"  # if backend = "anthropic"
+
+# Environment variable holding the API key. Set in your shell or the launchd
+# plist. dont-forget never reads this from disk.
+api_key_env = "OPENAI_API_KEY"
+# api_key_env = "ANTHROPIC_API_KEY"  # if backend = "anthropic"
+
+# Create Gmail drafts from synthesized replies. Requires gmail.compose scope.
+# Set to false to run synthesis but discard the output — useful for testing
+# the LLM cost and quality without actually writing to your gmail.
+create_drafts = true
